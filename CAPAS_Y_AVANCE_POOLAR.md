@@ -1,6 +1,6 @@
 # Capas y avance — POOLAR (registro vivo)
 
-> Actualizado: 2026-11-10 (`fase0-gobernanza`). Complementa `BACKLOG_PRIORIZADO_POOLAR.md`, `AUDIT_READY_POOLAR.md`, `FASE0_CHECKLIST_CIERRE.md`. Informes de iteración Fase 0 archivados en `docs/archive/fase0/`.
+> Actualizado: 2026-12-21 (`fase0-gobernanza`). Complementa `BACKLOG_PRIORIZADO_POOLAR.md`, `AUDIT_READY_POOLAR.md`, `FASE0_CHECKLIST_CIERRE.md`. Informes de iteración Fase 0 archivados en `docs/archive/fase0/`.
 
 ## 1) Mapa de capas (arquitectura modular en monolito)
 
@@ -12,7 +12,7 @@
 | **Agent harness / gobernanza** | `src/core/agent_harness/approvals.py`, `handlers.py`, `policy_engine.py`, `tool_registry.py`, `state.py`, `security.py` | Evaluación, HITL, persistencia de solicitudes, autorización/scope, ejecución transaccional, reanudación determinista, trazabilidad. | **Foco actual.** Aislamiento tenant, no autoaprobación, retiro propio seguro, idempotencia/dedup, estados de ejecución, handlers 5/5 registrados/validados. |
 | **Puertos / contratos** | `src/core/ports/*`, `src/core/contracts.py` | Interfaces ABC para capacidades externas (evidencia/geo/semántico). | Parcial: ABCs explícitos (sin `or True`); contratos POOLAR↔CASE pendientes. |
 | **Migraciones** | `src/core/alembic/`, `src/core/migrations/` | Evolución de esquema. | 0004 aplicada en PG real (Neon desechable). **0005 local** (unicidad parcial `idempotency_key`) pendiente de aplicar al revalidar PG. |
-| **Pruebas** | `tests/` | Regresión, Fase 0, concurrencia PG, HITL HTTP. | Suite local sin PG (2026-11-10): **171 passed, 7 skipped, 1 xfailed**; PG-only con skip/reachability determinista. Aislamiento de `RESUMABLE_HANDLERS` y guards reforzados. Concurrencia PG real validada en evidencia desechable previa; revalidar en entorno/CI objetivo. |
+| **Pruebas** | `tests/` | Regresión, Fase 0, concurrencia PG, HITL HTTP. | Suite local sin PG (2026-12-21): **175 passed, 7 skipped, 0 xfailed**; PG-only con skip/reachability determinista. Aislamiento de `RESUMABLE_HANDLERS` y guards reforzados. Concurrencia PG real validada en evidencia desechable previa; revalidar en entorno/CI objetivo. |
 
 ## 2) Flujo HITL (capa de gobernanza)
 

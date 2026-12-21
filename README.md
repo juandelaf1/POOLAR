@@ -109,7 +109,7 @@ See [`GOBERNANZA_POOLAR.md`](GOBERNANZA_POOLAR.md), [`docs/modelo_autorizacion.m
 
 - **Stage:** prototype / development, **not production**. No verified impact claims without evidence.
 - **Phase 0:** core controls strong; **formal closure gated** (CI green, PG job with managed secrets, exhaustive authz/E2E/fault-injection as required).
-- **Local evidence (2026-11-10, no PG):** `python -m pytest -q --rootdir=.` → **171 passed, 7 skipped, 1 xfailed** (SQLite). PG-only tests are deterministically skipped with reachability guards; prior disposable-PG evidence exists for migrations/concurrency (revalidate in target/CI env).
+- **Local evidence (2026-12-21, no PG):** `python -m pytest -q --rootdir=.` → **175 passed, 7 skipped, 0 xfailed** (SQLite). PG-only tests are deterministically skipped with reachability guards; prior disposable-PG evidence exists for migrations/concurrency (revalidate in target/CI env).
 - **Data:** `synthetic_pilot` by default.
 
 ## Analytics / Lakehouse (separated)
@@ -701,15 +701,15 @@ No hay rutas absolutas duras en el código que dependan del nombre del directori
 
 ### Base técnica experimental
 
-- Agent Harness (estructura definida, no conectado a flujo operativo)
+- Agent Harness (conectado al flujo HITL de aprobaciones en endpoints gobernados; estructura base experimental en expansión)
 - Model Provider (adaptador con NullProvider por defecto)
-- Seguridad transversal (rate limiting, validación, redacción)
+- Seguridad transversal (rate limiting, validación, redacción: definidos en `src/core/security.py`, **no cableados** a endpoints a fecha 2026-12-21)
 - Observabilidad (adaptador desactivado por defecto)
 
 ### Roadmap (pendiente de implementación)
 
-- PostgreSQL real (servidor no disponible en este entorno)
-- Playwright E2E (configurado, ejecución pendiente)
+- PostgreSQL real (evidencia histórica desechable previa; pendiente de revalidar en entorno/CI objetivo)
+- Playwright E2E (configurado y ejecutado en local: 5 E2E passed; pendiente de matriz exhaustiva)
 - Consentimiento formal para datos reales
 - Accesibilidad WCAG
 - RAG + búsqueda semántica (pgvector)

@@ -1,6 +1,8 @@
 # Shared Logistics Demo Scenario — POOLAR
 
-> Updated: 2026-11-10. Status: **synthetic example (`synthetic_pilot`)**, not real operations or verified impact.
+> Updated: 2026-12-21. Status: **synthetic example (`synthetic_pilot`)**, not real operations or verified impact.
+>
+> **Existence note (2026-12-21):** this is an illustrative target flow, not an executable end-to-end demo. Steps referencing `aggregation.calculate_shared_demand` (step 5) and `feasibility.compare_alternatives` (step 8), and persisted relationship accept/reject (step 3), describe planned capabilities that do not exist as implemented services yet. `escenario_logistica.py` is a stub that only prints instructions.
 
 ## Context
 

@@ -13,7 +13,7 @@
 - Authentication: JWT with PBKDF2-SHA256.
 - Authorization by organization/role and by individual person context (`tipo` in token/actor context). No ambiguous tokens with conflicting contexts.
 - Sensitive data (`email`, `contact`, `dni`, private locations, etc.) must never be exposed in public responses/DTOs, logs, or audit payloads.
-- Apply rate limiting and input validation on endpoints as applicable.
+- Apply rate limiting and input validation on endpoints as applicable. **Current state (2026-12-21): NOT wired.** `check_rate_limit`, `validate_input`, `check_injection`, and `redact_audit_event` exist in `src/core/security.py` but are not invoked by endpoints (only `sanitize_for_log` is used). Do not claim them as active controls until they are wired and tested.
 - HITL/governed actions must be fail-closed; no self-approval and no authority transfer to external modules.
 
 ### Data

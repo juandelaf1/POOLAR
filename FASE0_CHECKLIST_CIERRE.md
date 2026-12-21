@@ -8,7 +8,7 @@ cd C:\Users\JUAN\Desktop\Proyectos\Trama_Abierta\poolar
 python -m compileall -q src tests
 Remove-Item .pytest_poolar.db,.pytest_poolar.db-shm,.pytest_poolar.db-wal -ErrorAction SilentlyContinue
 python -m pytest -q --rootdir=.
-# Esperado local sin PG (POOLAR_TEST_POSTGRES_URL no definido): 171 passed, 7 skipped, 7 warnings (SQLite). Tests PG-only quedan omitidos de forma determinista.
+# Esperado local sin PG (POOLAR_TEST_POSTGRES_URL no definido): 175 passed, 7 skipped, 0 xfailed, 7 warnings (SQLite). Tests PG-only quedan omitidos de forma determinista.
 # PG real (solo con env local, no compartir secretos):
 # $env:POOLAR_TEST_POSTGRES_URL="postgresql+psycopg2://..."
 # python -m alembic -c alembic.ini upgrade head
@@ -18,7 +18,7 @@ python -m pytest -q --rootdir=.
 ## Criterios
 | Criterio | Estado | Evidencia | Falta para cerrar |
 |---|---|---|---|
-| CI (local/remota) | **Parcial** | `.github/workflows/fase0-check.yml` (compileall + suite Fase 0 SQLite). Local (2026-11-10): **171 passed, 7 skipped, 1 xfailed** sin PG; guards PG-only deterministas (skip + reachability). | Ejecutar en CI/HEAD objetivo; job PG con secretos gestionados y evidencia verde |
+| CI (local/remota) | **Parcial** | `.github/workflows/fase0-check.yml` (compileall + suite Fase 0 SQLite). Local (2026-12-21): **175 passed, 7 skipped, 0 xfailed** sin PG; guards PG-only deterministas (skip + reachability). | Ejecutar en CI/HEAD objetivo; job PG con secretos gestionados y evidencia verde |
 | F0-01 Sin atajos inseguros | **Parcial→fuerte** | Scope/404 cross-tenant; no autoaprobación; fail-closed decisiones; aislamiento de handlers en tests corregido | Revisión final de excepciones silenciosas residuales + CI verde |
 | F0-02 Fail-closed | **Hecho** | `decision_service` sin bypass; tests `test_fase0_decision_failclosed.py` | — |
 | F0-03 Scoping/authz por tenant | **Parcial** | Modelo+migración 0004; filtrado; HTTP 404/403; individuo↔individuo/org↔personal; retiro propio | Matriz completa lectura/aprobación/admin; E2E por acciones gobernadas accesibles a individuo |

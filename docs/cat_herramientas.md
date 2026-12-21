@@ -1,6 +1,8 @@
 # Operational Tools Catalog — POOLAR
 
-> Updated: 2026-11-10. Status: **development/prototype, not production**. Capabilities are implemented incrementally; this catalog is a functional map (some items may be planned/partial). Use `synthetic_pilot` by default.
+> Updated: 2026-12-21. Status: **development/prototype, not production**. Capabilities are implemented incrementally; this catalog is a functional map (some items may be planned/partial). Use `synthetic_pilot` by default.
+>
+> **Existence note (2026-12-21):** shared-demand `aggregation`, `feasibility` alternative comparison, and persisted relationship accept/reject do **not** exist as implemented services yet — they are planned/target capabilities described in this catalog and in the demo scenario, not available functionality.
 
 ## 1. Discovery / matching
 - Deterministic need matching (category, scope, constraints, scale, required resources).

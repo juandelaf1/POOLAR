@@ -1,6 +1,6 @@
 # Roadmap — POOLAR
 
-> Updated: 2026-11-10 (`fase0-gobernanza`). Status: **development/prototype, not production**. Phase 0 core is strong; formal closure is subject to external gates.
+> Updated: 2026-12-21 (`fase0-gobernanza`). Status: **development/prototype, not production**. Phase 0 core is strong; formal closure is subject to external gates.
 
 ## Completed (foundation and Phase 0)
 
@@ -8,7 +8,7 @@
 - [x] Domain model: Need, Collective Problem, Initiative, Decision, Invitation/Participation, audit, export.
 - [x] Governance/HITL: fail-closed, tenant/personal scoping, no self-approval, safe self-withdrawal, authorized approval→transactional execution of resumable handlers, idempotency/dedup, states (`pending/executing/executed/failed_retryable/rejected/expired`), migrations 0004/0005.
 - [x] Deterministic handlers registered/validated (Phase 0 core), declarative policies, lifecycle audit.
-- [x] Local suite (2026-11-10, no PG): **171 passed, 7 skipped, 1 xfailed**; deterministic PG-only/reachability guards; `RESUMABLE_HANDLERS`/fixture isolation fixed.
+- [x] Local suite (2026-12-21, no PG): **175 passed, 7 skipped, 0 xfailed**; deterministic PG-only/reachability guards; `RESUMABLE_HANDLERS`/fixture isolation fixed.
 - [x] Prior disposable-PG evidence: single-effect concurrency (`test_fase0_p04_concurrency_pg.py`), migrations 0004+0005 (revalidate in target/CI environment).
 - [x] Modular contracts/adapters (manifests/ports, synthetic mocks, proposal-only); dev-stage ecosystem contract adapters in EnRuta/SkyCast (PRs merged), CASE `case.evaluate` boundary adapter (additive).
 - [x] Documentation reorganized and buildable: `docs/index.md`, `mkdocs.yml`, `docs/archive/fase0/`, `docs/ANALYTICS_LAKEHOUSE.md`, aligned README/checklist/governance/layers; English default + bilingual README, conventions, progressive migration.

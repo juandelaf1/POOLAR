@@ -1,6 +1,6 @@
 # Authorization Model — POOLAR
 
-> Updated: 2026-11-10. Status: **partially implemented and evolving (dev/Phase 0), not verified with real users or production**.  
+> Updated: 2026-12-21. Status: **partially implemented and evolving (dev/Phase 0), not verified with real users or production**.  
 > References: `GOBERNANZA_POOLAR.md`, `docs/modelo_problemas_colectivos.md`, `BOUNDARIES.md`, `src/core/agent_harness/approvals.py`, `src/main.py`.
 
 ## Principles
@@ -45,7 +45,7 @@ handler failure → rollback → `failed_retryable` → authorized retry/close
 
 ## Evidence and verification
 
-- Local without PG (2026-11-10): **171 passed, 7 skipped, 1 xfailed** (SQLite). Phase 0/governance and resumption suites covered.
+- Local without PG (2026-12-21): **175 passed, 7 skipped, 0 xfailed** (SQLite). Phase 0/governance and resumption suites covered.
 - Prior disposable-PG evidence: migrations 0004+0005 and single-effect concurrency race; **revalidate** in target/CI environment with `POOLAR_TEST_POSTGRES_URL`.
 - Known gaps: exhaustive matrix across all actions/endpoints, green CI/PG with managed secrets, operational consent/GDPR for real data.
 

@@ -1,6 +1,6 @@
 # Governance — POOLAR (Operational Model)
 
-> Updated: 2026-11-10 (English translation/alignment). Status: **proposed + partially implemented (Phase 0)**.  
+> Updated: 2026-12-21 (English translation/alignment). Status: **proposed + partially implemented (Phase 0)**.  
 > Principles: **fail-closed**, least privilege, separation of duties, traceability, scope isolation. **POOLAR decides; CASE/external modules only propose.**
 
 ## 1) Principles
@@ -51,7 +51,7 @@ handler failure → rollback → `failed_retryable` → (approve/retry) or (reje
 
 ## 6) Evidence and open gates
 
-- Local (non-PG, 2026-11-10): **171 passed, 7 skipped, 1 xfailed**.
+- Local (non-PG, 2026-12-21): **175 passed, 7 skipped, 0 xfailed**.
 - Formal Phase 0 closure remains gated by external evidence (CI green, PG job/secrets, exhaustive authz/E2E/fault-injection as required).
 - Real data/consent/GDPR operations, license/IP clearance for blocked repos, and runtime L1-EVAL-SYNTH require explicit human/legal authorization.
 
