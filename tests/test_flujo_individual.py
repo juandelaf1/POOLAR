@@ -114,7 +114,10 @@ def test_flujo_completo_individual(client: TestClient):
         headers=headers,
     )
     assert r8.status_code == 201
-    assert r8.json()["tipo_decision"] == "aprobacion"
+    # H-04: la decisión por esta ruta también requiere revisión humana
+    # (misma política que POST /decisiones); no se crea hasta aprobarla.
+    assert r8.json()["status"] == "pending_review"
+    assert r8.json()["governance_route"] == "human_review"
 
     # 10. Registrar hito.
     r9 = client.post(

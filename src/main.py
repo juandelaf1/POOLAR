@@ -200,15 +200,41 @@ def _need_accesible(need: Necesidad, user_ctx) -> bool:
         tipo = user_ctx.get("tipo")
         if tipo == "individuo":
             pid = user_ctx.get("persona_id")
-            return need.persona_id == pid or need.visibilidad in ("compartible", "publica")
+            propia = pid is not None and need.persona_id == pid
+            return propia or need.visibilidad in ("compartible", "publica")
         org_id = user_ctx.get("organizacion_id")
     else:
         org_id = user_ctx
-    return need.organizacion_id == org_id or need.visibilidad in ("compartible", "publica")
+    # org_id=None nunca es propietario: equivaldría IS NULL a toda necesidad individual.
+    propia_org = org_id is not None and need.organizacion_id == org_id
+    return propia_org or need.visibilidad in ("compartible", "publica")
 
 
-def _need_dto(need: Necesidad, org_id: int) -> dict:
-    propia = need.organizacion_id == org_id
+def _need_propietario_filter(user: dict):
+    """Condición SQL de necesidades propias del actor (sin fugas por NULL)."""
+    if user.get("tipo") == "individuo":
+        pid = user.get("persona_id")
+        if pid is None:
+            return Necesidad.id == -1
+        return Necesidad.persona_id == pid
+    org_id = user.get("organizacion_id")
+    if org_id is None:
+        return Necesidad.id == -1
+    return Necesidad.organizacion_id == org_id
+
+
+def _need_visible_filter(user: dict):
+    """Propias o compartibles/públicas, según el actor."""
+    return or_(
+        _need_propietario_filter(user),
+        Necesidad.visibilidad.in_(["compartible", "publica"]),
+    )
+
+
+def _need_dto(need: Necesidad, org_id: Optional[int], persona_id: Optional[int] = None) -> dict:
+    propia = (persona_id is not None and need.persona_id == persona_id) or (
+        org_id is not None and need.organizacion_id == org_id
+    )
     return {
         "id": need.id,
         "titulo": need.titulo,
@@ -589,7 +615,11 @@ def create_necesidad(
     )
     db.commit()
     db.refresh(necesidad)
-    return _need_dto(necesidad, org_id if tipo != "individuo" else None)
+    return _need_dto(
+        necesidad,
+        org_id if tipo != "individuo" else None,
+        persona_id=user.get("persona_id") if tipo == "individuo" else None,
+    )
 
 
 @app.get("/necesidades")
@@ -609,13 +639,18 @@ def list_necesidades(
         )
     else:
         # Descubrimiento: necesidades propias + compartibles/públicas.
-        query = db.query(Necesidad).filter(
-            or_(
-                Necesidad.organizacion_id == org_id,
-                Necesidad.visibilidad.in_(["compartible", "publica"]),
-            )
+        # Para individuos lo propio se filtra por persona_id, nunca por
+        # organizacion_id IS NULL (eso expondría necesidades de otros).
+        query = db.query(Necesidad).filter(_need_visible_filter(user))
+    es_individuo = user.get("tipo") == "individuo"
+    return [
+        _need_dto(
+            n,
+            None if es_individuo else org_id,
+            persona_id=user.get("persona_id") if es_individuo else None,
         )
-    return [_need_dto(n, org_id) for n in query.order_by(Necesidad.id).all()]
+        for n in query.order_by(Necesidad.id).all()
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -735,7 +770,7 @@ def create_problema_colectivo(
         need = db.get(Necesidad, need_id)
         # No se distingue entre inexistente e inaccesible para no filtrar
         # la existencia de necesidades privadas de otras organizaciones.
-        if need is None or (org_id is not None and not _need_accesible(need, org_id)) and not (tipo == "individuo" and need.persona_id is not None and need.persona_id == user.get("persona_id")):
+        if need is None or not _need_accesible(need, user):
             raise HTTPException(
                 status_code=404,
                 detail=f"Necesidad {need_id} no encontrada o no accesible",
@@ -790,69 +825,6 @@ def create_problema_colectivo(
     # AUTO_APPROVE: ejecutar via servicio compartido
     from src.services.problema_colectivo_service import execute_create_problema_colectivo
     return execute_create_problema_colectivo(db, data, data["user"])
-
-    personas_derivadas = {
-        need.persona_id for need in necesidades if need.persona_id is not None
-    }
-    organizaciones_derivadas = {
-        need.organizacion_id
-        for need in necesidades
-        if need.organizacion_id is not None
-    }
-    if org_id is not None:
-        organizaciones_derivadas.add(org_id)
-
-    if any(p.id not in personas_derivadas for p in personas_solicitadas):
-        raise HTTPException(
-            status_code=403,
-            detail=(
-                "No se puede incorporar una persona sin relación con las "
-                "necesidades asociadas (falta flujo de consentimiento)"
-            ),
-        )
-    if any(o.id not in organizaciones_derivadas for o in organizaciones_solicitadas):
-        raise HTTPException(
-            status_code=403,
-            detail=(
-                "No se puede incorporar una organización sin relación con las "
-                "necesidades asociadas (falta flujo de invitación)"
-            ),
-        )
-
-    # Los propietarios de las necesidades asociadas participan por definición.
-    personas_participantes = sorted(personas_derivadas)
-    organizaciones_participantes = sorted(organizaciones_derivadas)
-
-    problema = ProblemaColectivo(
-        descripcion=payload.descripcion,
-        evidencias=payload.evidencias,
-        estado=ProblemaColectivoEstado.detectado.value,
-        origen_datos=payload.origen_datos.value,
-        organizacion_id=org_id,
-        persona_id=user.get("persona_id") if tipo == "individuo" else None,
-        creado_por_id=user.get("user_id") or user.get("persona_id"),
-    )
-    problema.necesidades_asociadas = necesidades
-    problema.personas_participantes = [
-        db.get(Persona, persona_id) for persona_id in personas_participantes
-    ]
-    problema.organizaciones_participantes = [
-        db.get(Organizacion, organizacion_id)
-        for organizacion_id in organizaciones_participantes
-    ]
-    db.add(problema)
-    db.flush()
-    _registrar_evento(
-        db,
-        "problema_colectivo",
-        problema.id,
-        "inicio",
-        user,
-        justificacion="Problema colectivo creado en estado detectado",
-    )
-    db.commit()
-    db.refresh(problema)
-    return _problema_dto(problema, org_id)
 
 
 class InvitacionRequest(BaseModel):
@@ -1100,8 +1072,6 @@ def create_iniciativa(
             detail="criterios_decision debe describir el criterio de decisión",
         )
 
-    # Evaluación de gobernanza
-        from src.core.ports import automation_evaluator
     data = {
         "version": 1,
         "action": "create_iniciativa",
@@ -1276,10 +1246,9 @@ def export_necesidades(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    org_id = user["organizacion_id"]
     needs = (
         db.query(Necesidad)
-        .filter(Necesidad.organizacion_id == org_id)
+        .filter(_need_propietario_filter(user))
         .order_by(Necesidad.id)
         .all()
     )
@@ -1309,10 +1278,9 @@ def export_csv_necesidades(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    org_id = user["organizacion_id"]
     needs = (
         db.query(Necesidad)
-        .filter(Necesidad.organizacion_id == org_id)
+        .filter(_need_propietario_filter(user))
         .order_by(Necesidad.id)
         .all()
     )
@@ -1754,7 +1722,7 @@ for _tool, _fn in {
     _h.RESUMABLE_HANDLERS[_tool] = _fn
 
 # ---------------------------------------------------------------------------
-# M�dulos/capacidades (C1-02, descubrimiento read-only; sin ejecuci�n)
+# Módulos/capacidades (C1-02, descubrimiento read-only; sin ejecución)
 
 # ---------------------------------------------------------------------------
 # Modules/capabilities (read-only discovery; no execution)
