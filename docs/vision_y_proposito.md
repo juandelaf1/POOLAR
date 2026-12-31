@@ -1,6 +1,6 @@
 # Vision and Purpose — POOLAR
 
-> Updated: 2026-11-10. Status: **prototype / development (Phase 0), not production**. No verified impact claims without evidence.
+> Updated: 2026-12-21. Status: **prototype / development (Phase 0), not production**. No verified impact claims without evidence.
 
 ## What is POOLAR
 
@@ -57,7 +57,7 @@ An ecosystem where people and organizations can collaborate through open, reusab
 ## Current state (evidence-based)
 
 - **Phase 0 (governance/HITL):** core controls implemented (fail-closed, scoping, approvals, resumable handlers, idempotency/concurrency handling, audit). Formal closure gated by external CI/PG/E2E/fault-injection evidence.
-- **Local test evidence (2026-11-10, non-PG):** 171 passed, 7 skipped, 1 xfailed.
+- **Local test evidence (2026-12-21, non-PG):** 175 passed, 7 skipped, 0 xfailed.
 - **Data:** `synthetic_pilot` by default; real data requires consent, privacy, and operational controls.
 - **Integrations:** modular contracts/adapters in dev stage; external modules/providers propose only (POOLAR retains HITL/execution authority). Ecosystem inter-repo contracts live in `POOLAR_ECOSYSTEM_GOVERNANCE/18_contracts/`.
 - **Analytics:** separated read-only medallion/lakehouse foundation (exports → raw/staging/marts, DuckDB/dbt stubs). No HITL or domain side effects.

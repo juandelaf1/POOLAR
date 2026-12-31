@@ -120,7 +120,7 @@ class AutomationEvaluator:
     def _rule_risk_level(self, proposal, context, risk_level):
         """Regla: operaciones sensibles requieren revisión humana."""
         action = proposal.get("action", "")
-        sensitive_actions = {"change_state", "create_decision", "accept_invitation", "export_data"}
+        sensitive_actions = {"change_state", "create_decision", "create_decision_for_initiative", "accept_invitation", "export_data"}
         if action in sensitive_actions:
             if risk_level == RiskLevel.LOW:
                 return {"risk_level": RiskLevel.MEDIUM, "route": AutomationRoute.HUMAN_REVIEW, "reasons": [f"acción sensible: {action}"]}

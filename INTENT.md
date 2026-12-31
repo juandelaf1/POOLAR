@@ -1,6 +1,6 @@
 # INTENT.md — POOLAR
 
-> Updated: 2026-11-10. Status: **prototype / development (Phase 0), not production**.
+> Updated: 2026-12-21. Status: **prototype / development (Phase 0), not production**.
 
 ## Purpose
 
@@ -49,7 +49,7 @@ Need → Discovery → Collective Problem → Capabilities & resources → Alter
 ## Current state (evidence-based)
 
 - **Phase 0 HITL/governance:** core controls implemented and evolving (fail-closed, scoping, approvals, resumable handlers, idempotency/concurrency handling, audit). Formal closure gated by external CI/PG/E2E/fault-injection evidence.
-- **Local (non-PG, 2026-11-10):** `pytest -q --rootdir=.` → **171 passed, 7 skipped, 1 xfailed**.
+- **Local (non-PG, 2026-12-21):** `pytest -q --rootdir=.` → **175 passed, 7 skipped, 0 xfailed**.
 - **Integrations:** modular contracts/adapters in dev stage; ecosystem S2 adapters merged (EnRuta/SkyCast), CASE evaluate boundary adapter added (recommendation-only). External integrations require verified contracts/licenses/security and explicit authorization.
 - **Documentation:** English by default, README bilingual, MkDocs index/archives, conventions and key docs aligned progressively.
 
